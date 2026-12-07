@@ -152,8 +152,8 @@ clone 下來之後照上面的[安裝步驟](#3-開啟開發人員模式)載入�
   <tr>
     <td align="center" width="160">
       <a href="https://github.com/eri24816">
-        <img src="https://github.com/eri24816.png?size=160" width="80" alt="品義 Ping-Yi Chen"><br>
-        <b>品義</b>
+        <img src="https://github.com/eri24816.png?size=160" width="80" alt="品弈 Ping-Yi Chen"><br>
+        <b>品弈</b>
       </a><br>
       <sub>@eri24816</sub>
     </td>
