@@ -140,7 +140,7 @@
   transition: opacity 0.12s ease-out, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
     visibility 0s linear 0.12s;
 }
-#ne-tip.show {
+#ne-tip.ne-show {
   visibility: visible;
   opacity: 1;
   transform: none;
@@ -226,20 +226,77 @@
   color: var(--ne-muted);
 }
 
-/* ---------- 資料載入中 ---------- */
-.loading-btn {
-  box-shadow: 0 2px 4px 0 rgb(0 0 0 / 50%);
-  background-color: #04aa6d;
-  border: none;
-  color: white;
-  padding: 14px 14px;
-  font-size: 32px;
+/* ---------- 載入中提示 ---------- */
+/* 和說明卡片同一種白色卡片；五條小色塊就是分數的五級顏色 */
+.ne-loading {
   position: fixed;
-  left: 45px;
-  bottom: 45px;
-  width: 60px;
-  height: 60px;
-  border-radius: 35px;
-  z-index: 99;
+  z-index: 1002;
+  left: 24px;
+  bottom: 24px;
   display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 48px);
+  padding: 10px 16px 10px 14px;
+  border: 1px solid var(--ne-line);
+  border-radius: var(--ne-radius-card);
+  background: var(--ne-card);
+  color: var(--ne-ink-2);
+  font: 13px/1.4 var(--ne-font);
+  box-shadow: 0 1px 2px rgb(30 30 25 / 0.06), 0 8px 24px rgb(30 30 25 / 0.14);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease-out, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ne-loading.ne-show {
+  opacity: 1;
+  transform: none;
+}
+.ne-loading-bars {
+  flex: none;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.ne-loading-bars i {
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  transform: scaleY(0.4);
+  transform-origin: bottom;
+  animation: ne-bar 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.ne-loading-bars i:nth-child(1) { background: var(--ne-l1); animation-delay: 0s; }
+.ne-loading-bars i:nth-child(2) { background: var(--ne-l2); animation-delay: 0.09s; }
+.ne-loading-bars i:nth-child(3) { background: var(--ne-l3); animation-delay: 0.18s; }
+.ne-loading-bars i:nth-child(4) { background: var(--ne-l4); animation-delay: 0.27s; }
+.ne-loading-bars i:nth-child(5) { background: var(--ne-l5); animation-delay: 0.36s; }
+@keyframes ne-bar {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  40% {
+    transform: scaleY(1);
+  }
+}
+.ne-loading-error {
+  border-color: #f1cdc9;
+  color: #a3261d;
+}
+.ne-loading-error .ne-loading-bars {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ne-loading,
+  #ne-tip {
+    transition: opacity 0.12s linear;
+    transform: none;
+  }
+  .ne-loading-bars i {
+    animation: none;
+    transform: scaleY(0.7);
+  }
 }

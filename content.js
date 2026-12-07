@@ -39,12 +39,12 @@ function show_tip(anchor, html) {
   var top = rect.top - h - 8;
   if (top < 8) top = rect.bottom + 8;
   var left = clamp(rect.left, 8, window.innerWidth - w - 8);
-  tip.css({ top: top, left: left }).addClass("show");
+  tip.css({ top: top, left: left }).addClass("ne-show");
 }
 function hide_tip() {
   clearTimeout(tip_hide_timer);
   // 在相鄰的標籤之間移動時不要閃一下
-  tip_hide_timer = setTimeout(() => $("#ne-tip").removeClass("show"), 80);
+  tip_hide_timer = setTimeout(() => $("#ne-tip").removeClass("ne-show"), 80);
 }
 
 // ---------- NCKU Hub：收穫／涼度／甜度 ----------
@@ -219,20 +219,43 @@ function modify_html() {
   });
 }
 
+// ---------- 載入中提示（左下角） ----------
+var loading_show_timer = null;
+function start_loading() {
+  var el = $(`<div class="ne-loading" role="status" aria-live="polite">
+    <span class="ne-loading-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="ne-loading-text">正在載入評價</span>
+  </div>`);
+  $("body").append(el);
+  // 用 ne-show 而不是 show：選課網站的 Bootstrap 有 .show { display: block !important }
+  // 有快取時資料幾乎馬上就到，等一下再出現，避免閃一下
+  loading_show_timer = setTimeout(() => el.addClass("ne-show"), 300);
+}
+function finish_loading(failed) {
+  clearTimeout(loading_show_timer);
+  var el = $(".ne-loading");
+  var close = () => {
+    if (!el.hasClass("ne-show")) return el.remove();
+    el.removeClass("ne-show");
+    setTimeout(() => el.remove(), 250);
+  };
+  if (!failed) return close();
+  el.addClass("ne-loading-error ne-show").find(".ne-loading-text").text("評價載入失敗，重新整理頁面再試一次");
+  setTimeout(close, 6000);
+}
+
 function on_data(json_data) {
   window.json_data = json_data;
   window.profs_items = (json_data["urschool"] || {})["column names"] || [];
   modify_html();
-  $(".loading-btn").remove();
+  finish_loading(false);
 }
 
 if (
   $("table.table").length > 0 &&
   ($("table.table > thead  > tr > th:nth-child(7)").html() || "").includes("教師姓名")
 ) {
-  $("body").append(
-    `<div class="loading-btn"><i class="fa fa-spinner fa-spin"></i></div>`,
-  );
+  start_loading();
   $("body").append(`<div id="ne-tip" role="tooltip"></div>`);
   chrome.runtime.sendMessage({ method: "get_data" }, function (response) {
     if (response && response.complete == "ok") {
@@ -240,7 +263,7 @@ if (
       on_data(response.json_data);
     } else {
       console.log("📛", chrome.runtime.lastError || response);
-      $(".loading-btn").remove();
+      finish_loading(true);
     }
   });
 }

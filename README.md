@@ -50,6 +50,10 @@
 
 接著打開 [成大課程查詢](https://course.ncku.edu.tw/index.php?c=qry_all)，選一個系所，課程列表上就會出現評價。
 
+點瀏覽器右上角的擴充功能圖示，會看到簡短的使用說明，按「前往成大課程查詢」就能直接開啟選課系統。
+
+<img src="docs/images/popup-guide.png" width="340" alt="擴充功能的彈出視窗：使用說明、前往成大課程查詢按鈕，以及分數標籤的圖例">
+
 ### 更新到新版本
 
 下載新版 zip，用新的 `NCKU-Evaluator` 資料夾取代舊的，再到 `chrome://extensions` 按 NCKU Evaluator 卡片上的重新載入按鈕（↻）。資料不用手動更新，擴充功能會自己抓最新版。
