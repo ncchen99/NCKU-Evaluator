@@ -14,7 +14,8 @@
   --lv-2: #fbbd08;
   --lv-3: #b5cc18;
   --lv-4: #21ba45;
-  --score-good: #148f77;
+  --score-good: #117864;
+  --on-light: #1b1f1d;
   --radius: 8px;
   color-scheme: light;
 }
@@ -183,11 +184,11 @@ h2 {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.lv-0 { background: var(--lv-0); }
-.lv-1 { background: var(--lv-1); }
-.lv-2 { background: var(--lv-2); }
-.lv-3 { background: var(--lv-3); }
-.lv-4 { background: var(--lv-4); }
+.rating .lv-0 { background: var(--lv-0); }
+.rating .lv-1 { background: var(--lv-1); color: var(--on-light); }
+.rating .lv-2 { background: var(--lv-2); color: var(--on-light); }
+.rating .lv-3 { background: var(--lv-3); color: var(--on-light); }
+.rating .lv-4 { background: var(--lv-4); color: var(--on-light); }
 
 /* 和課程頁面上的老師名牌一樣 */
 .chip {
@@ -214,7 +215,7 @@ h2 {
 }
 .chip.none {
   background: #f3f3f3;
-  color: #8a8a8a;
+  color: #6b6b6b;
 }
 
 .hint {

@@ -61,6 +61,13 @@
 .my-labels {
   margin-top: 5px;
 }
+/* Semantic UI 的橘、黃、橄欖綠、綠底配白字對比不夠，改用深色字；紅底維持白字 */
+.my-labels .ui.label.my-label.orange,
+.my-labels .ui.label.my-label.yellow,
+.my-labels .ui.label.my-label.olive,
+.my-labels .ui.label.my-label.green {
+  color: #1b1f1d !important;
+}
 .loading-btn {
   box-shadow: 0 2px 4px 0 rgb(0 0 0 / 50%);
   background-color: #04aa6d; /* Green background */
@@ -187,10 +194,10 @@
   font-size: 12px;
 }
 .hub-一致 {
-  background: #148f77;
+  background: #117864;
 }
 .hub-有分歧 {
-  background: #b9770e;
+  background: #93600b;
 }
 .hub-兩極 {
   background: #b03a2e;
@@ -227,7 +234,7 @@
   font-weight: bold;
 }
 .prof-none {
-  color: #999;
+  color: #6b6b6b;
   background: #f3f3f3;
 }
 .prof-score {
@@ -244,7 +251,7 @@
 }
 .prof-more {
   background: transparent;
-  color: #a5673f;
+  color: #8a5232;
   cursor: pointer;
   text-decoration: underline;
 }

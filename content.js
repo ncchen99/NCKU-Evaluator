@@ -9,7 +9,7 @@ function shorten_string(string, len) {
   return string;
 }
 function color_text(score, reverse) {
-  var color_table = ["#B03A2E", "#CA6F1E", "#D4AC0D", "#148F77", "#148F77"];
+  var color_table = ["#B03A2E", "#A8461A", "#7D6608", "#117864", "#117864"]; // 在白底上都達到 4.5:1
   var idx = reverse
     ? parseInt(5 - parseFloat(score))
     : parseInt(parseFloat(score) - 1);
