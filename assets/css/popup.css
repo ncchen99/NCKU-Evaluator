@@ -1,0 +1,251 @@
+:root {
+  --ink: #1d2420;
+  --ink-2: #4f5a54;
+  --ink-3: #6b746f;
+  --paper: #ffffff;
+  --wash: #f4f6f4;
+  --line: #e3e7e4;
+  --brand: #1f6b46;
+  --brand-hover: #18573a;
+  --brand-tint: #e3f1e8;
+  /* 和課程頁面上的標籤同一組顏色 */
+  --lv-0: #db2828;
+  --lv-1: #f2711c;
+  --lv-2: #fbbd08;
+  --lv-3: #b5cc18;
+  --lv-4: #21ba45;
+  --score-good: #148f77;
+  --radius: 8px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--brand-tint);
+  color: var(--ink);
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  width: 340px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 13px/1.6 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC",
+    "Microsoft JhengHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--brand);
+  text-underline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* 頂部 */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 12px;
+}
+.app-icon {
+  border-radius: 8px;
+}
+.app-name {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.version {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.icon-link {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  color: var(--ink-3);
+  transition: background-color 0.15s, color 0.15s;
+}
+.icon-link:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+/* 開始使用 */
+.start {
+  padding: 0 16px 16px;
+}
+.lead {
+  margin: 0 0 12px;
+  color: var(--ink-2);
+}
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 38px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(20 60 40 / 0.18), 0 2px 6px rgb(20 60 40 / 0.12);
+  transition: background-color 0.15s, transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.primary:hover {
+  background: var(--brand-hover);
+}
+.primary:active {
+  transform: translateY(1px);
+}
+.primary.secondary {
+  background: var(--brand-tint);
+  color: var(--brand);
+  box-shadow: none;
+}
+.primary.secondary:hover {
+  background: #d5eadc;
+}
+
+/* 圖例 */
+.legend {
+  padding: 14px 16px 6px;
+  background: var(--wash);
+  border-top: 1px solid var(--line);
+}
+h2 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.row {
+  padding: 10px 0;
+}
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+.row p {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 和 Semantic UI 的 label 長得一樣 */
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 0 0 6px;
+  border-radius: 4px;
+  background: #e8e8e8;
+  color: rgb(0 0 0 / 0.6);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 22px;
+}
+.rating b {
+  min-width: 22px;
+  border-radius: 4px;
+  color: #fff;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lv-0 { background: var(--lv-0); }
+.lv-1 { background: var(--lv-1); }
+.lv-2 { background: var(--lv-2); }
+.lv-3 { background: var(--lv-3); }
+.lv-4 { background: var(--lv-4); }
+
+/* 和課程頁面上的老師名牌一樣 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: #e8e8e8;
+  color: #333;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.chip b {
+  padding: 0 4px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--score-good);
+  font-size: 11px;
+}
+.chip.main {
+  font-weight: 700;
+}
+.chip.none {
+  background: #f3f3f3;
+  color: #8a8a8a;
+}
+
+.hint {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--ink-3);
+}
+.hint svg {
+  flex: none;
+  margin-top: 2px;
+}
+.hint p {
+  margin: 0;
+}
+
+/* 底部 */
+footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+footer p {
+  margin: 0;
+}
+footer a {
+  flex: none;
+  font-weight: 600;
+}
