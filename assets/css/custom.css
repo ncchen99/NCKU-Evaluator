@@ -1,80 +1,239 @@
-.mb-20 {
-  margin-bottom: 20px !important;
+/*
+ * NCKU Evaluator：注入成大課程列表的樣式
+ *
+ * 只有兩種元件：
+ *   1. 標籤 .ne-chip：左邊是名稱（收穫／涼度／甜度，或老師名字），右邊接著分數格 .ne-score。
+ *      課程評價和老師名牌用同一種標籤，只差在左邊的字。
+ *   2. 說明卡片 #ne-tip：滑鼠移到標籤上時出現，NCKU Hub 評分和老師評價共用同一個樣式。
+ *
+ * 分數一律分成 5 級（.ne-l1 最差到 .ne-l5 最好），數字都是深色字，顏色只是輔助。
+ */
+:root {
+  --ne-ink: #1b1f1d;
+  --ne-ink-2: #3d4240;
+  --ne-muted: #5f6462;
+  --ne-chip-bg: #ecece9;
+  --ne-chip-hover: #e1e1dd;
+  --ne-line: #dedcd6;
+  --ne-card: #ffffff;
+  --ne-l1: #ef7b73;
+  --ne-l2: #f4a259;
+  --ne-l3: #f2cc4d;
+  --ne-l4: #a8cf5a;
+  --ne-l5: #5cc47a;
+  --ne-radius-chip: 6px;
+  --ne-radius-card: 10px;
+  --ne-font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC",
+    "Microsoft JhengHei", sans-serif;
 }
 
-.mb-10 {
-  margin-bottom: 10px !important;
+/* ---------- 標籤 ---------- */
+.ne-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--ne-font);
 }
-
-.mb-5 {
-  margin-bottom: 5px !important;
+.ne-ratings {
+  margin-top: 6px;
 }
-
-.mt-20 {
-  margin-top: 20px !important;
+.ne-chip {
+  display: inline-flex;
+  align-items: stretch;
+  height: 22px;
+  overflow: hidden;
+  border-radius: var(--ne-radius-chip);
+  background: var(--ne-chip-bg);
+  color: var(--ne-ink-2);
+  font-size: 12.5px;
+  line-height: 22px;
+  white-space: nowrap;
+  cursor: default;
+  transition: background-color 0.12s;
 }
-
-.mt-10 {
-  margin-top: 10px !important;
+.ne-chip:hover {
+  background: var(--ne-chip-hover);
 }
-
-.mt-5 {
-  margin-top: 5px !important;
+.ne-chip.ne-has-tip,
+.ne-prof {
+  cursor: help;
 }
-
-.my-button {
-  line-height: inherit !important;
-  font-size: inherit !important;
+.ne-chip-label {
+  padding: 0 7px;
 }
-.courses-button {
-  font-size: inherit;
-  /* display: inline-block !important; */
-  /* margin-bottom: 6px !important; */
-  /* width: max-content !important; */
-  /* max-width: 100%; */
-  /* width: max-content; */
-}
-.my-label {
-  display: inline-block;
-  font-size: 0.9em !important;
-  margin: 0 0.5em 0 0;
-  padding: 0 0 0 2em;
-  min-width: 2em;
+.ne-score {
+  min-width: 22px;
+  padding: 0 6px;
+  color: var(--ne-ink);
+  font-weight: 700;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
-.my-popup {
-  position: absolute !important;
-  width: fit-content !important;
+.ne-l1 { background: var(--ne-l1); }
+.ne-l2 { background: var(--ne-l2); }
+.ne-l3 { background: var(--ne-l3); }
+.ne-l4 { background: var(--ne-l4); }
+.ne-l5 { background: var(--ne-l5); }
+
+/* 老師名牌 */
+.ne-prof-main .ne-chip-label {
+  font-weight: 700;
+  color: var(--ne-ink);
 }
-.my-course-label {
+.ne-prof-none {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ne-line);
+  color: var(--ne-muted);
+}
+.ne-prof-none:hover {
+  background: #f6f6f4;
+}
+.ne-prof-list .ne-prof-extra {
+  display: none;
+}
+.ne-prof-list.ne-open .ne-prof-extra {
+  display: inline-flex;
+}
+.ne-more {
+  height: 22px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #8a5232;
+  font: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* NCKU Hub 沒有這門課 */
+.ne-empty {
   display: inline-block;
-  margin: 0; /*0.14285714em */
-  margin-top: 3px;
-  background-color: #e8e8e8;
-  background-image: none;
-  padding: 0.1em 0.3em 0em 0.3em;
-  border: 0 solid transparent;
-  border-radius: 0.28571429rem;
-  /* -webkit-transition: background .1s ease; */
-  transition: background 0.1s ease;
+  padding: 0 7px;
+  border-radius: var(--ne-radius-chip);
+  box-shadow: inset 0 0 0 1px var(--ne-line);
+  color: var(--ne-muted);
+  font-size: 12.5px;
+  line-height: 22px;
 }
-.my-labels {
-  margin-top: 5px;
+
+/* ---------- 說明卡片 ---------- */
+#ne-tip {
+  position: fixed;
+  z-index: 1001;
+  top: 0;
+  left: 0;
+  min-width: 190px;
+  max-width: 280px;
+  padding: 10px 12px 11px;
+  border: 1px solid var(--ne-line);
+  border-radius: var(--ne-radius-card);
+  background: var(--ne-card);
+  color: var(--ne-ink);
+  font: 13px/1.5 var(--ne-font);
+  box-shadow: 0 1px 2px rgb(30 30 25 / 0.06), 0 8px 24px rgb(30 30 25 / 0.14);
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.12s ease-out, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.12s;
 }
-/* Semantic UI 的橘、黃、橄欖綠、綠底配白字對比不夠，改用深色字；紅底維持白字 */
-.my-labels .ui.label.my-label.orange,
-.my-labels .ui.label.my-label.yellow,
-.my-labels .ui.label.my-label.olive,
-.my-labels .ui.label.my-label.green {
-  color: #1b1f1d !important;
+#ne-tip.show {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.12s ease-out, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
+.ne-tip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-bottom: 8px;
+}
+.ne-tip-head b {
+  font-size: 14px;
+}
+.ne-tip-head-prof {
+  flex-direction: column;
+  gap: 0;
+}
+.ne-tip-sub {
+  color: var(--ne-muted);
+  font-size: 12px;
+}
+.ne-tip-grid {
+  display: grid;
+  align-items: center;
+  gap: 5px 10px;
+}
+.ne-tip-grid-hub {
+  grid-template-columns: auto auto auto 1fr;
+}
+.ne-tip-grid-prof {
+  grid-template-columns: 1fr auto;
+}
+.ne-tip-grid .ne-score {
+  min-width: 34px;
+  border-radius: 5px;
+  line-height: 20px;
+}
+.ne-tip-grid-prof .ne-score,
+.ne-tip-value {
+  justify-self: end;
+}
+.ne-tip-label {
+  color: var(--ne-ink-2);
+}
+.ne-tip-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ne-tip-sd {
+  color: var(--ne-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ne-tag {
+  justify-self: start;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.ne-tag-一致 {
+  background: #e3f4e8;
+  color: #1f6b46;
+}
+.ne-tag-有分歧 {
+  background: #fbefd9;
+  color: #8a5a00;
+}
+.ne-tag-兩極 {
+  background: #fde4e2;
+  color: #a3261d;
+}
+.ne-tip-foot {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid #eeede9;
+  color: var(--ne-muted);
+  font-size: 11.5px;
+}
+.ne-tip-empty {
+  margin: 0;
+  color: var(--ne-muted);
+}
+
+/* ---------- 資料載入中 ---------- */
 .loading-btn {
   box-shadow: 0 2px 4px 0 rgb(0 0 0 / 50%);
-  background-color: #04aa6d; /* Green background */
-  border: none; /* Remove borders */
-  color: white; /* White text */
-  padding: 14px 14px; /* Some padding */
-  font-size: 32px; /* Set a font size */
+  background-color: #04aa6d;
+  border: none;
+  color: white;
+  padding: 14px 14px;
+  font-size: 32px;
   position: fixed;
   left: 45px;
   bottom: 45px;
@@ -83,190 +242,4 @@
   border-radius: 35px;
   z-index: 99;
   display: flex;
-}
-
-.ui.card {
-  z-index: 1000;
-  position: fixed !important;
-  opacity: 0;
-  top: 80px;
-  right: 80px;
-  min-width: 180px;
-  width: fit-content;
-  /* overflow-y: auto; */
-  /* max-height: 150px; */
-  height: fit-content;
-  -webkit-box-shadow: 0px 2px 4px 0px rgba(34, 36, 38, 0.12),
-    0px 2px 10px 0px rgba(34, 36, 38, 0.15);
-  box-shadow: 0px 2px 4px 0px rgba(34, 36, 38, 0.12),
-    0px 2px 10px 0px rgba(34, 36, 38, 0.15);
-}
-.ui.card.visible {
-  animation: flydown 0.2s;
-  animation-fill-mode: forwards;
-}
-.ui.card.hidden {
-  animation: flyup 0.4s;
-  animation-fill-mode: forwards;
-}
-/* .ui.popup > .content {
-  font-size: medium;
-  line-height: 1.5em;
-} */
-
-@keyframes flydown {
-  0% {
-    /* top: 0px; */
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
-    filter: blur(10px);
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.6;
-  }
-  100% {
-    box-shadow: 0 8px 16px 0 rgba(0, 0, 0, 0.2);
-    /* bottom: 80px; */
-    filter: blur(0);
-    opacity: 1;
-  }
-}
-
-@keyframes flyup {
-  0% {
-    /* top: 80px; */
-    opacity: 1;
-  }
-  60% {
-    opacity: 0.4;
-  }
-  100% {
-    /* bottom: 0px; */
-    opacity: 0;
-  }
-}
-
-/* NCKU Hub 評分的 tooltip */
-.my-labels {
-  cursor: help;
-}
-#hub-tip {
-  position: fixed;
-  z-index: 1001;
-  display: none;
-  padding: 8px 10px;
-  min-width: 170px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #fff;
-  background: rgba(33, 33, 33, 0.94);
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  pointer-events: none;
-}
-#hub-tip.show {
-  display: block;
-}
-.hub-tip-title {
-  font-weight: bold;
-  margin-bottom: 2px;
-}
-.hub-tip-note,
-.hub-tip-foot,
-.hub-tip-sd {
-  color: #bdbdbd;
-  font-weight: normal;
-}
-.hub-tip-row {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-}
-.hub-tip-row b {
-  min-width: 2em;
-}
-.hub-tip-sd {
-  min-width: 3.2em;
-}
-.hub-tip-spread {
-  padding: 0 5px;
-  border-radius: 3px;
-  font-size: 12px;
-}
-.hub-一致 {
-  background: #117864;
-}
-.hub-有分歧 {
-  background: #93600b;
-}
-.hub-兩極 {
-  background: #b03a2e;
-}
-.hub-tip-foot {
-  margin-top: 4px;
-  font-size: 11px;
-}
-
-/* 老師名牌（可多位老師） */
-.prof-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.prof-chip,
-.prof-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 7px;
-  border-radius: 10px;
-  background: #e8e8e8;
-  color: #333;
-  font-size: 0.95em;
-  line-height: 1.6;
-  white-space: nowrap;
-  cursor: default;
-}
-.prof-chip:hover {
-  background: #d4d4d5;
-}
-.prof-main {
-  font-weight: bold;
-}
-.prof-none {
-  color: #6b6b6b;
-  background: #f3f3f3;
-}
-.prof-score {
-  padding: 0 4px;
-  border-radius: 6px;
-  background: #fff;
-  font-size: 0.9em;
-}
-.prof-list .prof-extra {
-  display: none;
-}
-.prof-list.prof-open .prof-extra {
-  display: inline-flex;
-}
-.prof-more {
-  background: transparent;
-  color: #8a5232;
-  cursor: pointer;
-  text-decoration: underline;
-}
-#popup .prof-meta {
-  margin: 2px 0 6px;
-  font-size: 0.9em;
-  color: #888;
-}
-#popup .prof-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 0;
-}
-#popup .prof-empty {
-  margin: 0;
-  color: #888;
 }

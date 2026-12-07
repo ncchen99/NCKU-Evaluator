@@ -9,12 +9,11 @@
   --brand-hover: #18573a;
   --brand-tint: #e3f1e8;
   /* 和課程頁面上的標籤同一組顏色 */
-  --lv-0: #db2828;
-  --lv-1: #f2711c;
-  --lv-2: #fbbd08;
-  --lv-3: #b5cc18;
-  --lv-4: #21ba45;
-  --score-good: #117864;
+  --lv-1: #ef7b73;
+  --lv-2: #f4a259;
+  --lv-3: #f2cc4d;
+  --lv-4: #a8cf5a;
+  --lv-5: #5cc47a;
   --on-light: #1b1f1d;
   --radius: 8px;
   color-scheme: light;
@@ -164,58 +163,43 @@ h2 {
   gap: 6px;
 }
 
-/* 和 Semantic UI 的 label 長得一樣 */
-.rating {
+/* 和課程頁面上的標籤一樣（assets/css/custom.css 的 .ne-chip） */
+.ne-chip {
   display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 0 0 6px;
-  border-radius: 4px;
-  background: #e8e8e8;
-  color: rgb(0 0 0 / 0.6);
-  font-size: 11.5px;
-  font-weight: 700;
+  align-items: stretch;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #ecece9;
+  color: #3d4240;
+  font-size: 12.5px;
   line-height: 22px;
+  white-space: nowrap;
 }
-.rating b {
+.ne-chip-label {
+  padding: 0 7px;
+}
+.ne-score {
   min-width: 22px;
-  border-radius: 4px;
-  color: #fff;
+  padding: 0 6px;
+  color: var(--on-light);
+  font-weight: 700;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.rating .lv-0 { background: var(--lv-0); }
-.rating .lv-1 { background: var(--lv-1); color: var(--on-light); }
-.rating .lv-2 { background: var(--lv-2); color: var(--on-light); }
-.rating .lv-3 { background: var(--lv-3); color: var(--on-light); }
-.rating .lv-4 { background: var(--lv-4); color: var(--on-light); }
-
-/* 和課程頁面上的老師名牌一樣 */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 7px;
-  border-radius: 10px;
-  background: #e8e8e8;
-  color: #333;
-  font-size: 12px;
-  line-height: 1.6;
-  white-space: nowrap;
-}
-.chip b {
-  padding: 0 4px;
-  border-radius: 6px;
-  background: #fff;
-  color: var(--score-good);
-  font-size: 11px;
-}
-.chip.main {
+.ne-l1 { background: var(--lv-1); }
+.ne-l2 { background: var(--lv-2); }
+.ne-l3 { background: var(--lv-3); }
+.ne-l4 { background: var(--lv-4); }
+.ne-l5 { background: var(--lv-5); }
+.ne-prof-main .ne-chip-label {
   font-weight: 700;
+  color: var(--on-light);
 }
-.chip.none {
-  background: #f3f3f3;
-  color: #6b6b6b;
+.ne-prof-none {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #dedcd6;
+  color: #5f6462;
 }
 
 .hint {

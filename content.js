@@ -8,58 +8,97 @@ function shorten_string(string, len) {
   }
   return string;
 }
-function color_text(score, reverse) {
-  var color_table = ["#B03A2E", "#A8461A", "#7D6608", "#117864", "#117864"]; // 在白底上都達到 4.5:1
-  var idx = reverse
-    ? parseInt(5 - parseFloat(score))
-    : parseInt(parseFloat(score) - 1);
-  return `<b><font color="${color_table[idx]}">` + +score + "</font></b>";
+function esc(text) {
+  return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
-function formatter(type, data) {
-  var content = "";
-  if (type == "professors") {
-    // data = urschool 的一筆老師資料；跳過 姓名／授課系所／職稱（已在卡片標題）
-    var score = ["私心推薦", "學到東西", "口條好", "給分甜度"];
-    for (var i = 3; i < 9; i++) {
-      var item = window.profs_items[i];
-      if (data[i] == null) continue;
-      var value = String(data[i]).replace(" ★", "");
-      content += `<p class="prof-row"><b>${item}</b><span>`;
-      if (score.includes(item)) content += color_text(value, false);
-      else if (item == "課業壓力") content += color_text(value, true);
-      else content += shorten_string(value, 9);
-      content += "</span></p>";
+function clamp(n, lo, hi) {
+  return Math.max(lo, Math.min(hi, n));
+}
+
+// 分數 → 1~5 級，對應 .ne-l1（最差）到 .ne-l5（最好）的顏色
+// NCKU Hub 是 0~10 分；UR School 是 1~5 分，課業壓力越低越好
+function hub_level(score) {
+  return clamp(Math.round(Math.round(score) / 2.5), 0, 4) + 1;
+}
+function ur_level(score, reverse) {
+  var s = parseFloat(score);
+  return clamp(Math.floor(reverse ? 6 - s : s), 1, 5);
+}
+function score_cell(text, level) {
+  return `<span class="ne-score ne-l${level}">${esc(text)}</span>`;
+}
+
+// ---------- 浮動說明卡片（NCKU Hub 評分和老師評價共用） ----------
+var tip_hide_timer = null;
+function show_tip(anchor, html) {
+  clearTimeout(tip_hide_timer);
+  var tip = $("#ne-tip").html(html);
+  var rect = anchor.getBoundingClientRect();
+  var h = tip.outerHeight();
+  var w = tip.outerWidth();
+  var top = rect.top - h - 8;
+  if (top < 8) top = rect.bottom + 8;
+  var left = clamp(rect.left, 8, window.innerWidth - w - 8);
+  tip.css({ top: top, left: left }).addClass("show");
+}
+function hide_tip() {
+  clearTimeout(tip_hide_timer);
+  // 在相鄰的標籤之間移動時不要閃一下
+  tip_hide_timer = setTimeout(() => $("#ne-tip").removeClass("show"), 80);
+}
+
+// ---------- NCKU Hub：收穫／涼度／甜度 ----------
+function rating_chips(row) {
+  var items = ["收穫", "涼度", "甜度"];
+  return items
+    .map((item, i) => {
+      var score = Math.round(parseFloat(row[i]));
+      return `<span class="ne-chip ne-rating"><span class="ne-chip-label">${item}</span>${score_cell(score, hub_level(score))}</span>`;
+    })
+    .join("");
+}
+// 標準差（1~10 分制）→ 意見分散程度
+function spread_text(sd) {
+  if (sd == null) return "";
+  if (sd < 1.5) return "一致";
+  if (sd < 2.5) return "有分歧";
+  return "兩極";
+}
+function hub_tip_html(row) {
+  var stats = row[4];
+  if (!stats) return "";
+  var n = stats["人數"];
+  var sd = stats["標準差"] || [];
+  var items = ["收穫", "涼度", "甜度"];
+  var html = `<div class="ne-tip-head"><b>${esc(n)} 人評分</b>${n < 5 ? `<span class="ne-tip-sub">人數少，僅供參考</span>` : ""}</div>`;
+  html += `<div class="ne-tip-grid ne-tip-grid-hub">`;
+  for (var i = 0; i < 3; i++) {
+    var mean = parseFloat(row[i]);
+    html += `<span class="ne-tip-label">${items[i]}</span>${score_cell(mean.toFixed(1), hub_level(mean))}`;
+    if (sd[i] != null) {
+      var spread = spread_text(sd[i]);
+      html += `<span class="ne-tip-sd">± ${sd[i].toFixed(1)}</span><span class="ne-tag ne-tag-${spread}">${spread}</span>`;
+    } else {
+      html += `<span></span><span></span>`;
     }
-    if (!content) content = `<p class="prof-empty">UR School 上還沒有評分</p>`;
   }
-  if (type == "courses") {
-    var items = ["收穫", "涼度", "甜度"];
-    var color_table = ["red", "orange", "yellow", "olive", "green"];
-    for (const key in data) {
-      for (var i = 0; i < 3; i++) {
-        var score = Math.round(parseFloat(data[key][i]));
-        content += `
-          <div class="ui label my-label" style="padding-left: 5px !important">
-  ${items[i]}
-  <div class="ui ${color_table[Math.round(score / 2.5)]} label my-label">${score}</div>
-</div>`;
-      }
-    }
+  html += `</div>`;
+  if (sd.some((x) => x != null)) {
+    html += `<div class="ne-tip-foot">± 為標準差，越大代表大家看法越不同</div>`;
   }
-  return content;
+  return html;
 }
-function fillin_popup(name, entry, course_name) {
-  var meta = entry ? [entry[1], entry[2]].filter((x) => x).join(" · ") : "";
-  var body = entry
-    ? formatter("professors", entry)
-    : `<p class="prof-empty">UR School 沒有這位老師的資料🥺</p>`;
-  $("#popup > .content").html(`
-      <div class="header">${name}</div>
-      <div class="meta prof-meta">${meta || shorten_string(course_name, 14)}</div>
-      <div class="description">${body}</div>
-`);
-  $(`#popup`).removeClass("hidden").addClass("visible");
+function bind_hub_tip(group, row) {
+  var html = hub_tip_html(row);
+  if (!html) return;
+  // 只有滑鼠在三個標籤上才顯示；卡片對齊整組標籤，移動時不會跳來跳去
+  $(group)
+    .find(".ne-rating")
+    .addClass("ne-has-tip")
+    .on("mouseenter", () => show_tip(group, html))
+    .on("mouseleave", hide_tip);
 }
+
 function get_info(value, category) {
   var data = {};
   var params = { professors: "urschool", courses: "nckuhub" };
@@ -82,6 +121,7 @@ function has_course_rating(course_data, course_id, course_name) {
   );
 }
 
+// ---------- UR School：老師 ----------
 // 從 urschool 找老師；同名的老師有好幾位時，優先用有評分的那筆
 function find_professor(name) {
   var entries = ((window.json_data["urschool"] || {})["professors"] || {})[name];
@@ -96,20 +136,38 @@ function parse_professors(td) {
     .filter((text) => text)
     .map((text) => ({ name: text.replace(/\*/g, "").trim(), main: text.includes("*") }));
 }
+function prof_tip_html(name, entry, course_name) {
+  var meta = entry ? [entry[1], entry[2]].filter((x) => x).join(" · ") : "";
+  var html = `<div class="ne-tip-head ne-tip-head-prof"><b>${esc(name)}</b><span class="ne-tip-sub">${esc(meta || shorten_string(course_name, 14))}</span></div>`;
+  if (!entry) return html + `<p class="ne-tip-empty">UR School 沒有這位老師的資料</p>`;
+  var scored = ["私心推薦", "學到東西", "口條好", "給分甜度"];
+  var rows = "";
+  // data = urschool 的一筆老師資料；跳過 姓名／授課系所／職稱（已在卡片標題）
+  for (var i = 3; i < 9; i++) {
+    var item = window.profs_items[i];
+    if (entry[i] == null) continue;
+    var value = String(entry[i]).replace(" ★", "");
+    var cell;
+    if (scored.includes(item)) cell = score_cell(+value, ur_level(value, false));
+    else if (item == "課業壓力") cell = score_cell(+value, ur_level(value, true));
+    else cell = `<span class="ne-tip-value">${esc(shorten_string(value, 9))}</span>`;
+    rows += `<span class="ne-tip-label">${esc(item)}</span>${cell}`;
+  }
+  if (!rows) return html + `<p class="ne-tip-empty">UR School 上還沒有評分</p>`;
+  return html + `<div class="ne-tip-grid ne-tip-grid-prof">${rows}</div>`;
+}
 var PROF_COLLAPSE_OVER = 4; // 超過這麼多位老師就收合
 var PROF_SHOW_WHEN_COLLAPSED = 3;
 function professor_chip(prof, course_name) {
   var entry = find_professor(prof.name);
   var rated = entry && entry[3] != null;
-  var badge = rated
-    ? `<span class="prof-score">${color_text(String(entry[3]).replace(" ★", ""), false)}</span>`
-    : "";
+  var score = rated ? String(entry[3]).replace(" ★", "") : null;
+  var cls = "ne-chip ne-prof" + (prof.main ? " ne-prof-main" : "") + (entry ? "" : " ne-prof-none");
   var chip = $(
-    `<span class="prof-chip${prof.main ? " prof-main" : ""}${entry ? "" : " prof-none"}">${prof.name}${badge}</span>`,
+    `<span class="${cls}"><span class="ne-chip-label">${esc(prof.name)}</span>${rated ? score_cell(+score, ur_level(score, false)) : ""}</span>`,
   );
-  chip
-    .mouseenter(() => fillin_popup(prof.name, entry, course_name))
-    .mouseleave(() => $("#popup").removeClass("visible").addClass("hidden"));
+  var html = prof_tip_html(prof.name, entry, course_name);
+  chip.on("mouseenter", () => show_tip(chip[0], html)).on("mouseleave", hide_tip);
   return { chip, rated };
 }
 function render_professors(td, course_name) {
@@ -120,14 +178,14 @@ function render_professors(td, course_name) {
   var rank = (c) => (c.main ? 0 : c.rated ? 1 : 2);
   chips = chips.map((c, i) => ({ ...c, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);
 
-  var list = $(`<div class="prof-list"></div>`);
+  var list = $(`<div class="ne-chips ne-prof-list"></div>`);
   chips.forEach((c) => list.append(c.chip));
   if (chips.length > PROF_COLLAPSE_OVER) {
     var hidden = chips.slice(PROF_SHOW_WHEN_COLLAPSED).map((c) => c.chip);
-    hidden.forEach((chip) => chip.addClass("prof-extra"));
-    var more = $(`<span class="prof-more">+${hidden.length} 位</span>`);
+    hidden.forEach((chip) => chip.addClass("ne-prof-extra"));
+    var more = $(`<button type="button" class="ne-more">+${hidden.length} 位</button>`);
     more.click(() => {
-      var open = list.toggleClass("prof-open").hasClass("prof-open");
+      var open = list.toggleClass("ne-open").hasClass("ne-open");
       more.text(open ? "收合" : `+${hidden.length} 位`);
     });
     list.append(more);
@@ -135,50 +193,6 @@ function render_professors(td, course_name) {
   $(td).removeClass("sm").empty().append(list);
 }
 
-// 標準差（1~10 分制）→ 意見分散程度
-function spread_text(sd) {
-  if (sd == null) return "";
-  if (sd < 1.5) return "一致";
-  if (sd < 2.5) return "有分歧";
-  return "兩極";
-}
-// 滑鼠移到 NCKU Hub 評分上時顯示的簡短說明
-function hub_tooltip_html(row) {
-  var stats = row[4];
-  if (!stats) return "";
-  var n = stats["人數"];
-  var sd = stats["標準差"] || [];
-  var items = ["收穫", "涼度", "甜度"];
-  var html = `<div class="hub-tip-title">${n} 人評分${n < 5 ? "<span class='hub-tip-note'>（人數少，僅供參考）</span>" : ""}</div>`;
-  for (var i = 0; i < 3; i++) {
-    var mean = parseFloat(row[i]).toFixed(1);
-    html += `<div class="hub-tip-row"><span>${items[i]}</span><b>${mean}</b>`;
-    if (sd[i] != null) {
-      html += `<span class="hub-tip-sd">± ${sd[i].toFixed(1)}</span><span class="hub-tip-spread hub-${spread_text(sd[i])}">${spread_text(sd[i])}</span>`;
-    }
-    html += `</div>`;
-  }
-  if (sd.some((x) => x != null)) {
-    html += `<div class="hub-tip-foot">± 為標準差，越大代表大家看法越不同</div>`;
-  }
-  return html;
-}
-function bind_hub_tooltip(el, row) {
-  var html = hub_tooltip_html(row);
-  if (!html) return;
-  $(el)
-    .mouseenter(function () {
-      var tip = $("#hub-tip").html(html).addClass("show");
-      var rect = el.getBoundingClientRect();
-      var top = rect.top - tip.outerHeight() - 8;
-      if (top < 8) top = rect.bottom + 8;
-      var left = Math.min(rect.left, window.innerWidth - tip.outerWidth() - 8);
-      tip.css({ top: top, left: Math.max(8, left) });
-    })
-    .mouseleave(function () {
-      $("#hub-tip").removeClass("show");
-    });
-}
 function modify_html() {
   $("table.table > thead  > tr > th:nth-child(7)")[0].style.width = "11%";
   $("table.table > tbody  > tr:visible").each(function (trIdx, tr) {
@@ -190,12 +204,12 @@ function modify_html() {
         if (tdIdx == 4 && course_id) {
           var course_data = get_info(course_id, "courses");
           if (has_course_rating(course_data, course_id, course_name)) {
-            var labels = $(`<div class="ui labels my-labels">
-                        ${formatter("courses", course_data)}</div>`);
-            $(td).append(labels);
-            bind_hub_tooltip(labels[0], course_data[course_id]);
+            var row = course_data[course_id];
+            var group = $(`<div class="ne-chips ne-ratings">${rating_chips(row)}</div>`);
+            $(td).append(group);
+            bind_hub_tip(group[0], row);
           } else {
-            $(td).append(`<div class="my-course-label">找不到資料🥺</div>`);
+            $(td).append(`<div class="ne-chips ne-ratings"><span class="ne-empty">NCKU Hub 找不到資料</span></div>`);
           }
         }
         if (tdIdx == 6 && $(td).text().trim()) {
@@ -219,13 +233,7 @@ if (
   $("body").append(
     `<div class="loading-btn"><i class="fa fa-spinner fa-spin"></i></div>`,
   );
-  $("body").append(`<div id="hub-tip"></div>`);
-  $("body").append(
-    `<div class="ui card" id="popup">
-    <div class="content">
-    </div>
-  </div>`,
-  );
+  $("body").append(`<div id="ne-tip" role="tooltip"></div>`);
   chrome.runtime.sendMessage({ method: "get_data" }, function (response) {
     if (response && response.complete == "ok") {
       console.log("👌");
