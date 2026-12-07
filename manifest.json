@@ -1,7 +1,7 @@
 {
   "name": "NCKU Evaluator",
   "description": "為成大選課系統注入來自 urschool 和 nckuhub 的評價🤖",
-  "version": "1.4",
+  "version": "1.5",
   "manifest_version": 3,
   "host_permissions": [
     "https://ncchen99.github.io/*",
@@ -32,8 +32,7 @@
       ],
       "css": [
         "./3rd party/Semantic-UI/semantic.css",
-        "./assets/css/custom.css",
-        "./3rd party/fontawesome/font-awesome.min.css"
+        "./assets/css/custom.css"
       ],
       "js": [
         "./3rd party/JQuery/jquery-3.6.0.min.js",
